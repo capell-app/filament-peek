@@ -14,10 +14,10 @@ use Capell\Core\Facades\CapellCore;
 use Capell\FilamentPeek\Filament\Extenders\FilamentPeekPanelExtender;
 use Capell\FilamentPeek\Filament\Extenders\PagePeekPreviewActionExtender;
 use Capell\FilamentPeek\Providers\FilamentPeekServiceProvider;
+use Capell\Tests\Support\Filament\RegisteredPanel;
 use Capell\Tests\Support\InstalledRuntimeParity;
 use Capell\Tests\Support\InstalledRuntimeState;
 use Capell\Tests\Support\InstalledRuntimeTestCase;
-use Filament\Facades\Filament;
 use Filament\Panel;
 use Filament\PanelRegistry;
 use Filament\Support\Assets\Asset;
@@ -26,6 +26,23 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Foundation\Application;
 use Pboivin\FilamentPeek\Facades\Peek;
 use Pboivin\FilamentPeek\FilamentPeekPlugin;
+
+/**
+ * The panel's unscoped body-end hooks. A panel keeps its hooks until it boots and Filament has no
+ * public reader for them, so they are read from the panel, as Filament 5.12 stores them.
+ *
+ * @return list<Closure>
+ */
+function peekPanelBodyEndHooks(Panel $panel): array
+{
+    /** @var array<string, list<array{hook: Closure, scopes: list<string>}>> $hooks */
+    $hooks = new ReflectionProperty($panel, 'renderHooks')->getValue($panel);
+
+    return array_values(array_map(
+        static fn (array $entry): Closure => $entry['hook'],
+        array_filter($hooks[PanelsRenderHook::BODY_END] ?? [], static fn (array $entry): bool => in_array('', $entry['scopes'], true)),
+    ));
+}
 
 it('matches fresh installed boot after in-process installation and repeated refresh', function (): void {
     InstalledRuntimeParity::assertPackage('filament-peek');
@@ -43,7 +60,7 @@ it('registers the upstream plugin assets on fresh boot and late installation', f
         );
 
         if (! $installed) {
-            expect(Filament::getPanel('admin')->hasPlugin(FilamentPeekPlugin::ID))->toBeFalse()
+            expect(RegisteredPanel::get('admin')->hasPlugin(FilamentPeekPlugin::ID))->toBeFalse()
                 ->and(FilamentAsset::getScripts([FilamentPeekPlugin::PACKAGE]))->toBe([])
                 ->and(FilamentAsset::getStyles([FilamentPeekPlugin::PACKAGE]))->toBe([]);
 
@@ -51,7 +68,7 @@ it('registers the upstream plugin assets on fresh boot and late installation', f
             InstallPackageAction::run(CapellCore::getPackage(FilamentPeekServiceProvider::$packageName));
         }
 
-        expect(Filament::getPanel('admin')->hasPlugin(FilamentPeekPlugin::ID))->toBeTrue()
+        expect(RegisteredPanel::get('admin')->hasPlugin(FilamentPeekPlugin::ID))->toBeTrue()
             ->and(array_map(static fn (Asset $asset): string => $asset->getId(), FilamentAsset::getScripts([FilamentPeekPlugin::PACKAGE])))->toBe([FilamentPeekPlugin::ID])
             ->and(array_map(static fn (Asset $asset): string => $asset->getId(), FilamentAsset::getStyles([FilamentPeekPlugin::PACKAGE])))->toBe([FilamentPeekPlugin::ID]);
     });
@@ -67,7 +84,7 @@ it('renders each bare panel preview modal once after late installation and share
             },
             sourceRoot: dirname(__DIR__, 3),
         );
-        $panel = Filament::getPanel('admin');
+        $panel = RegisteredPanel::get('admin');
         expect($panel->hasPlugin(CapellAdminPlugin::ID))->toBeFalse()
             ->and($panel->hasPlugin(FilamentPeekPlugin::ID))->toBeFalse();
 
@@ -80,9 +97,7 @@ it('renders each bare panel preview modal once after late installation and share
         InstallPackageAction::run(CapellCore::getPackage(FilamentPeekServiceProvider::$packageName));
 
         $assertModals = static function () use ($panel): void {
-            /** @var array<string, array<string, list<Closure>>> $hooks */
-            $hooks = new ReflectionProperty($panel, 'renderHooks')->getValue($panel);
-            $bodyEnd = $hooks[PanelsRenderHook::BODY_END][''] ?? [];
+            $bodyEnd = peekPanelBodyEndHooks($panel);
             $html = implode('', array_map(static fn (Closure $hook): string => (string) $hook(), $bodyEnd));
             throw_if($html === '', RuntimeException::class, 'Expected preview modal HTML.');
             $dom = new DOMDocument;
@@ -110,7 +125,7 @@ it('leaves unrelated panels unchanged during late installation and repeated refr
             },
             sourceRoot: dirname(__DIR__, 3),
         );
-        $panel = Filament::getPanel('admin');
+        $panel = RegisteredPanel::get('admin');
         expect($panel->hasPlugin(CapellAdminPlugin::ID))->toBeFalse();
         $customer = Panel::make()->id('customer')->path('customer')
             ->middleware(['customer-only'])
@@ -147,9 +162,7 @@ it('leaves unrelated panels unchanged during late installation and repeated refr
                 ->and(FilamentAsset::getScripts([FilamentPeekPlugin::PACKAGE]))->toHaveCount(1)
                 ->and(FilamentAsset::getStyles([FilamentPeekPlugin::PACKAGE]))->toHaveCount(1);
 
-            /** @var array<string, array<string, list<Closure>>> $hooks */
-            $hooks = new ReflectionProperty($panel, 'renderHooks')->getValue($panel);
-            $bodyEnd = $hooks[PanelsRenderHook::BODY_END][''] ?? [];
+            $bodyEnd = peekPanelBodyEndHooks($panel);
             $html = implode('', array_map(static fn (Closure $hook): string => (string) $hook(), $bodyEnd));
             throw_if($html === '', RuntimeException::class, 'Expected preview modal HTML.');
             $dom = new DOMDocument;
