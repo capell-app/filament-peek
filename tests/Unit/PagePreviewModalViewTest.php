@@ -29,11 +29,21 @@ it('renders an accessible, keyboard-reachable dialog with a labelled close actio
 
     expect($html)
         ->toContain('role="dialog"')
-        ->toContain('aria-modal="true"')
+        ->toContain('x-bind:aria-modal="open ? \'true\' : null"')
         ->toContain('aria-labelledby="capell-peek-title"')
         ->toContain('x-trap="open"')
         ->toContain('x-on:keydown.escape.window="close()"')
         ->toContain('x-bind:aria-label="closeLabel"');
+});
+
+it('marks the panel modal only while the preview is open, so the editor keeps its keyboard shortcuts', function (): void {
+    // Filament's key bindings (Cmd/Ctrl+S on Save draft and Save changes) do nothing while any
+    // displayed element carries aria-modal="true" and does not contain the button. The panel sits
+    // inside the hidden overlay, so a static attribute counted as an open modal on every editor page.
+    $html = view('capell-filament-peek::page-preview-modal')->render();
+
+    expect($html)->not->toContain('aria-modal="true"')
+        ->and($html)->toContain('x-bind:aria-modal="open ? \'true\' : null"');
 });
 
 it('respects prefers-reduced-motion for the preview modal chrome', function (): void {

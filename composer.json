@@ -2,7 +2,7 @@
     "name": "capell-app/filament-peek",
     "description": "Adds a Preview changes button to the Capell Page editor so editors see unsaved edits in the real theme on desktop, tablet and mobile.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "suggest": {
         "capell-app/publishing-studio": "Attaches preview snapshots to the active Publishing Studio workspace."
     },

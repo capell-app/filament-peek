@@ -53,7 +53,8 @@
     >
         <div
             role="dialog"
-            aria-modal="true"
+            {{-- Filament ignores every keyboard shortcut outside a shown aria-modal element, so the panel is only modal while the preview is open. --}}
+            x-bind:aria-modal="open ? 'true' : null"
             aria-labelledby="capell-peek-title"
             aria-describedby="capell-peek-scope"
             class="capell-peek-panel"
