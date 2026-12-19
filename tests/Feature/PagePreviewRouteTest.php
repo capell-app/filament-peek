@@ -95,7 +95,6 @@ it('rejects a validly-signed preview URL for a non-admin user who does not own t
 
 it('rejects a validly-signed preview URL for a non-admin user who owns the snapshot before rendering', function (): void {
     $nonAdmin = $this->createUser(['email' => 'non-admin-owner@example.test']);
-    $this->actingAs($nonAdmin);
     registerPreviewTestRenderer();
 
     $language = Language::factory()->create();
@@ -112,6 +111,9 @@ it('rejects a validly-signed preview URL for a non-admin user who owns the snaps
         ])
         ->create(['name' => 'Saved page name']);
 
+    // Core refuses a signed-in person's change to a visible page that needs review, so the page is set up before the
+    // non-admin signs in; the test is about the preview URL, not about writing the page.
+    $this->actingAs($nonAdmin);
     $snapshot = CreatePagePreviewSnapshotAction::run($page, ['name' => 'Preview'])['snapshot'];
     $url = URL::signedRoute('capell-filament-peek.preview', ['token' => $snapshot->token]);
 

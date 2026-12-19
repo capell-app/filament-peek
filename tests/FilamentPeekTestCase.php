@@ -20,6 +20,7 @@ use Capell\PublishingStudio\Providers\PublishingStudioServiceProvider;
 use Capell\Socials\Providers\SocialsServiceProvider;
 use Capell\Tests\Packages\PackagesTestCase;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Capell\Tests\Support\ManifestProviders;
 use CodeWithDennis\FilamentSelectTree\FilamentSelectTreeServiceProvider;
 use Filament\Actions\ActionsServiceProvider;
 use Filament\FilamentServiceProvider;
@@ -93,10 +94,9 @@ abstract class FilamentPeekTestCase extends PackagesTestCase
             WidgetsServiceProvider::class,
             NotificationsServiceProvider::class,
             AdminServiceProvider::class,
-            BlockLibraryServiceProvider::class,
             AdminPanelProvider::class,
             FrontendServiceProvider::class,
-            LayoutBuilderServiceProvider::class,
+            ...ManifestProviders::for('layout-builder'),
             LivewireServiceProvider::class,
             CapellFilamentPeekServiceProvider::class,
         ];
