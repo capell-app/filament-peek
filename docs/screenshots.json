@@ -1,0 +1,162 @@
+{
+    "package": "filament-peek",
+    "composerName": "capell-app/filament-peek",
+    "generatedFor": "shared-capell-screenshot-runner",
+    "provenancePolicy": "runner-only-v1",
+    "requiresInstalledPackage": true,
+    "outputDirectory": "packages/filament-peek/docs/screenshots",
+    "entries": [
+        {
+            "id": "page-edit-preview-actions",
+            "title": "Page edit preview actions.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "scenario": "admin-form",
+            "targetType": "admin-surface",
+            "target": "PageResource/EditPage",
+            "url": "/pages/{first-record}/edit",
+            "waitFor": "button[wire\\:click*=\"peekPagePreview\"]",
+            "colorSchemes": ["light", "dark"],
+            "required": true,
+            "requiresPackages": ["capell-app/layout-builder"],
+            "notes": "Authentic installed-App baseline. Requires an authenticated admin, one seeded editable Page record, and Layout Builder installed when its editor state is part of the capture. The header action reads \"Preview changes\", not an icon-only control.",
+            "useCase": "An editor chooses between a labelled, state-aware unsaved preview and the saved public page.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/page-edit-preview-actions.png"
+        },
+        {
+            "id": "signed-unsaved-preview-modal",
+            "title": "Redesigned unsaved preview modal, desktop.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "scenario": "admin-form",
+            "targetType": "admin-surface",
+            "target": "PageResource/EditPage",
+            "url": "/screenshot-fixtures/filament-peek/home-page",
+            "waitFor": "button[wire\\:click*=\"peekPagePreview\"]",
+            "colorSchemes": ["light", "dark"],
+            "required": true,
+            "requiresPackages": ["capell-app/layout-builder"],
+            "notes": "Select the default site home page with its renderable layout via a guarded fixture redirect. Wait for the actual Preview changes action (the editor has no HTML form), open the Capell modal and require the signed iframe preview ribbon before capture.",
+            "useCase": "An editor previews unsaved Page and Layout Builder changes through the real frontend pipeline without saving, and can read exactly what is being previewed and for how long the link stays valid.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/signed-unsaved-preview-modal.png",
+            "interactions": [
+                {
+                    "type": "click",
+                    "selector": "button[wire\\:click*=\"peekPagePreview\"]"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[data-capell-page-preview-modal] [role=\"dialog\"]"
+                }
+            ],
+            "waitForFrameContent": {
+                "frame": "[data-capell-page-preview-modal] iframe",
+                "content": "[data-capell-preview-ribbon]"
+            },
+            "fullPage": false
+        },
+        {
+            "id": "preview-device-presets",
+            "title": "Labelled Desktop, Tablet, and Mobile device controls.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "scenario": "admin-form",
+            "targetType": "admin-surface",
+            "target": "PageResource/EditPage",
+            "url": "/screenshot-fixtures/filament-peek/home-page",
+            "waitFor": "button[wire\\:click*=\"peekPagePreview\"]",
+            "colorSchemes": ["light", "dark"],
+            "required": true,
+            "requiresPackages": ["capell-app/layout-builder"],
+            "notes": "Select the default site home page with its renderable layout via a guarded fixture redirect. Wait for the actual Preview changes action (the editor has no HTML form), open the Capell modal and require the signed iframe preview ribbon before capture.",
+            "useCase": "An editor checks the unsaved preview at different device widths before publishing.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/preview-device-presets.png",
+            "interactions": [
+                {
+                    "type": "click",
+                    "selector": "button[wire\\:click*=\"peekPagePreview\"]"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[data-capell-page-preview-modal] [role=\"dialog\"]"
+                },
+                {
+                    "type": "click",
+                    "selector": "[data-capell-page-preview-modal] [data-device-preset=\"mobile\"]"
+                }
+            ],
+            "waitForFrameContent": {
+                "frame": "[data-capell-page-preview-modal] iframe",
+                "content": "[data-capell-preview-ribbon]"
+            },
+            "fullPage": false
+        },
+        {
+            "id": "preview-device-rotate",
+            "title": "Rotating the Mobile preview to landscape.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "scenario": "admin-form",
+            "targetType": "admin-surface",
+            "target": "PageResource/EditPage",
+            "url": "/screenshot-fixtures/filament-peek/home-page",
+            "waitFor": "button[wire\\:click*=\"peekPagePreview\"]",
+            "colorSchemes": ["light"],
+            "required": false,
+            "requiresPackages": ["capell-app/layout-builder"],
+            "notes": "Select the default site home page with its renderable layout via a guarded fixture redirect. Wait for the actual Preview changes action (the editor has no HTML form), open the Capell modal and require the signed iframe preview ribbon before capture.",
+            "useCase": "An editor checks the unsaved preview in landscape on a Mobile-width device.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/preview-device-rotate.png",
+            "interactions": [
+                {
+                    "type": "click",
+                    "selector": "button[wire\\:click*=\"peekPagePreview\"]"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[data-capell-page-preview-modal] [role=\"dialog\"]"
+                },
+                {
+                    "type": "click",
+                    "selector": "[data-capell-page-preview-modal] [data-device-preset=\"mobile\"]"
+                },
+                {
+                    "type": "click",
+                    "selector": "[data-capell-page-preview-modal] [data-device-rotate]"
+                }
+            ],
+            "waitForFrameContent": {
+                "frame": "[data-capell-page-preview-modal] iframe",
+                "content": "[data-capell-preview-ribbon]"
+            },
+            "fullPage": false
+        },
+        {
+            "id": "filament-peek-admin-sidebar-menu-open",
+            "title": "Page edit preview actions with admin sidebar menu open.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "scenario": "admin-form",
+            "targetType": "admin-surface",
+            "target": "PageResource/EditPage",
+            "url": "/admin/pages/{first-record}/edit",
+            "waitFor": "button[wire\\:click*=\"peekPagePreview\"]",
+            "colorSchemes": ["light"],
+            "required": false,
+            "requiresPackages": ["capell-app/layout-builder"],
+            "notes": "Capture the real installed Filament surface after the manifest fixture commands prepare its data and widget settings.",
+            "useCase": "An editor chooses between a temporary unsaved preview and the saved public page.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/filament-peek-admin-sidebar-menu-open.png",
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": ".fi-topbar-open-collapse-sidebar-btn"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".fi-sidebar.fi-sidebar-open"
+                }
+            ]
+        }
+    ]
+}

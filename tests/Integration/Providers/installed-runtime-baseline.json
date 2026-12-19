@@ -1,0 +1,327 @@
+{
+    "version": 4,
+    "package": "filament-peek",
+    "scenarios": {
+        "default": {
+            "source": {
+                "ref": "HEAD",
+                "commit": "6191a1c9756a59a9efc540eed44d79e12df37c3d",
+                "providers": {
+                    "Providers/FilamentPeekServiceProvider.php": "0640f290c55dfa5ede73c7fe6911aa724a9b2141cef0df60ee0931f16c972aee"
+                },
+                "configure": null
+            },
+            "disabledContributions": [],
+            "surfaces": {
+                "assets": [
+                    [
+                        "Filament\\Support\\Assets\\Css",
+                        "filament-peek",
+                        "pboivin/filament-peek",
+                        "<vendor>/pboivin/filament-peek/src/../resources/dist/filament-peek.css"
+                    ],
+                    [
+                        "Filament\\Support\\Assets\\Js",
+                        "filament-peek",
+                        "pboivin/filament-peek",
+                        "<vendor>/pboivin/filament-peek/src/../resources/dist/filament-peek.js"
+                    ]
+                ],
+                "config-defaults": {
+                    "capell-filament-peek.php": {
+                        "enabled": true,
+                        "preview.allow_iframe_overflow": false,
+                        "preview.allow_iframe_pointer_events": false,
+                        "preview.cache_store": null,
+                        "preview.device_presets.fullscreen.canRotatePreset": false,
+                        "preview.device_presets.fullscreen.height": "100%",
+                        "preview.device_presets.fullscreen.icon": "heroicon-o-computer-desktop",
+                        "preview.device_presets.fullscreen.width": "100%",
+                        "preview.device_presets.mobile.canRotatePreset": true,
+                        "preview.device_presets.mobile.height": "844px",
+                        "preview.device_presets.mobile.icon": "heroicon-o-device-phone-mobile",
+                        "preview.device_presets.mobile.width": "390px",
+                        "preview.device_presets.tablet.canRotatePreset": true,
+                        "preview.device_presets.tablet.height": "768px",
+                        "preview.device_presets.tablet.icon": "heroicon-o-device-tablet",
+                        "preview.device_presets.tablet.rotateIcon": true,
+                        "preview.device_presets.tablet.width": "1024px",
+                        "preview.initial_device_preset": "fullscreen",
+                        "preview.max_payload_kb": 512,
+                        "preview.middleware": ["web", "signed"],
+                        "preview.modal_device_presets.desktop.height": null,
+                        "preview.modal_device_presets.desktop.rotatable": false,
+                        "preview.modal_device_presets.desktop.width": null,
+                        "preview.modal_device_presets.mobile.height": "844px",
+                        "preview.modal_device_presets.mobile.rotatable": true,
+                        "preview.modal_device_presets.mobile.width": "390px",
+                        "preview.modal_device_presets.tablet.height": "768px",
+                        "preview.modal_device_presets.tablet.rotatable": true,
+                        "preview.modal_device_presets.tablet.width": "1024px",
+                        "preview.modal_initial_device_preset": "desktop",
+                        "preview.route_prefix": "capell-filament-peek",
+                        "preview.ttl_minutes": 15
+                    }
+                },
+                "config-keys": [
+                    "capell-filament-peek",
+                    "capell-filament-peek.enabled",
+                    "capell-filament-peek.preview",
+                    "capell-filament-peek.preview.allow_iframe_overflow",
+                    "capell-filament-peek.preview.allow_iframe_pointer_events",
+                    "capell-filament-peek.preview.cache_store",
+                    "capell-filament-peek.preview.device_presets",
+                    "capell-filament-peek.preview.device_presets.fullscreen",
+                    "capell-filament-peek.preview.device_presets.fullscreen.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.fullscreen.height",
+                    "capell-filament-peek.preview.device_presets.fullscreen.icon",
+                    "capell-filament-peek.preview.device_presets.fullscreen.width",
+                    "capell-filament-peek.preview.device_presets.mobile",
+                    "capell-filament-peek.preview.device_presets.mobile.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.mobile.height",
+                    "capell-filament-peek.preview.device_presets.mobile.icon",
+                    "capell-filament-peek.preview.device_presets.mobile.width",
+                    "capell-filament-peek.preview.device_presets.tablet",
+                    "capell-filament-peek.preview.device_presets.tablet.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.tablet.height",
+                    "capell-filament-peek.preview.device_presets.tablet.icon",
+                    "capell-filament-peek.preview.device_presets.tablet.rotateIcon",
+                    "capell-filament-peek.preview.device_presets.tablet.width",
+                    "capell-filament-peek.preview.initial_device_preset",
+                    "capell-filament-peek.preview.max_payload_kb",
+                    "capell-filament-peek.preview.middleware",
+                    "capell-filament-peek.preview.middleware.0",
+                    "capell-filament-peek.preview.middleware.1",
+                    "capell-filament-peek.preview.modal_device_presets",
+                    "capell-filament-peek.preview.modal_device_presets.desktop",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.height",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.width",
+                    "capell-filament-peek.preview.modal_device_presets.mobile",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.height",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.width",
+                    "capell-filament-peek.preview.modal_device_presets.tablet",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.height",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.width",
+                    "capell-filament-peek.preview.modal_initial_device_preset",
+                    "capell-filament-peek.preview.route_prefix",
+                    "capell-filament-peek.preview.ttl_minutes"
+                ],
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider"
+                    ],
+                    "filament-peek.allowIframeOverflow": false,
+                    "filament-peek.allowIframePointerEvents": false,
+                    "filament-peek.devicePresets.fullscreen.canRotatePreset": false,
+                    "filament-peek.devicePresets.fullscreen.height": "100%",
+                    "filament-peek.devicePresets.fullscreen.icon": "heroicon-o-computer-desktop",
+                    "filament-peek.devicePresets.fullscreen.width": "100%",
+                    "filament-peek.devicePresets.mobile.canRotatePreset": true,
+                    "filament-peek.devicePresets.mobile.height": "844px",
+                    "filament-peek.devicePresets.mobile.icon": "heroicon-o-device-phone-mobile",
+                    "filament-peek.devicePresets.mobile.width": "390px",
+                    "filament-peek.devicePresets.tablet.canRotatePreset": true,
+                    "filament-peek.devicePresets.tablet.height": "768px",
+                    "filament-peek.devicePresets.tablet.icon": "heroicon-o-device-tablet",
+                    "filament-peek.devicePresets.tablet.rotateIcon": true,
+                    "filament-peek.devicePresets.tablet.width": "1024px",
+                    "filament-peek.initialDevicePreset": "fullscreen"
+                },
+                "listeners": {
+                    "eloquent.saved: Capell\\Core\\Models\\Page": [
+                        [
+                            "<package>/src/Providers/FilamentPeekServiceProvider.php",
+                            "static Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider(Capell\\Core\\Models\\Page $page):void source=e02e68c3fadae32ddb29bb4c77a08f64",
+                            []
+                        ]
+                    ]
+                },
+                "listeners-positions": {
+                    "eloquent.saved: Capell\\Core\\Models\\Page": [
+                        {
+                            "after": null,
+                            "before": "Capell\\Core\\Observers\\PageObserver@saved",
+                            "entry": [
+                                "<package>/src/Providers/FilamentPeekServiceProvider.php",
+                                "static Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider(Capell\\Core\\Models\\Page $page):void source=e02e68c3fadae32ddb29bb4c77a08f64",
+                                []
+                            ]
+                        }
+                    ]
+                },
+                "livewire": {
+                    "classComponents": {
+                        "filament-peek-builder-editor": "Pboivin\\FilamentPeek\\Livewire\\BuilderEditor"
+                    }
+                },
+                "manifest-health": [
+                    [
+                        "filament-peek.package-health",
+                        "Capell\\FilamentPeek\\Health\\FilamentPeekHealthCheck"
+                    ]
+                ],
+                "routes": [
+                    [
+                        "capell-filament-peek.preview",
+                        "capell-filament-peek/preview/{token}",
+                        ["GET", "HEAD"],
+                        ["web", "signed"],
+                        "Capell\\FilamentPeek\\Http\\Controllers\\PagePreviewController",
+                        {
+                            "as": "capell-filament-peek.preview",
+                            "domain": null,
+                            "prefix": "capell-filament-peek",
+                            "where": []
+                        }
+                    ]
+                ],
+                "tagged-consumers": {
+                    "capell-admin:page-preview-actions": [
+                        "Capell\\FilamentPeek\\Filament\\Extenders\\PagePeekPreviewActionExtender"
+                    ],
+                    "capell.admin.panel_extenders": [
+                        "Capell\\FilamentPeek\\Filament\\Extenders\\FilamentPeekPanelExtender"
+                    ]
+                },
+                "tags": {
+                    "capell-admin:page-preview-actions": [
+                        "Capell\\FilamentPeek\\Filament\\Extenders\\PagePeekPreviewActionExtender"
+                    ],
+                    "capell.admin.panel_extenders": [
+                        "Capell\\FilamentPeek\\Filament\\Extenders\\FilamentPeekPanelExtender"
+                    ]
+                },
+                "views": {
+                    "capell-filament-peek": ["<package>/resources/views"]
+                }
+            },
+            "uninstalledSurfaces": {
+                "config-defaults": {
+                    "capell-filament-peek.php": {
+                        "enabled": true,
+                        "preview.allow_iframe_overflow": false,
+                        "preview.allow_iframe_pointer_events": false,
+                        "preview.cache_store": null,
+                        "preview.device_presets.fullscreen.canRotatePreset": false,
+                        "preview.device_presets.fullscreen.height": "100%",
+                        "preview.device_presets.fullscreen.icon": "heroicon-o-computer-desktop",
+                        "preview.device_presets.fullscreen.width": "100%",
+                        "preview.device_presets.mobile.canRotatePreset": true,
+                        "preview.device_presets.mobile.height": "844px",
+                        "preview.device_presets.mobile.icon": "heroicon-o-device-phone-mobile",
+                        "preview.device_presets.mobile.width": "390px",
+                        "preview.device_presets.tablet.canRotatePreset": true,
+                        "preview.device_presets.tablet.height": "768px",
+                        "preview.device_presets.tablet.icon": "heroicon-o-device-tablet",
+                        "preview.device_presets.tablet.rotateIcon": true,
+                        "preview.device_presets.tablet.width": "1024px",
+                        "preview.initial_device_preset": "fullscreen",
+                        "preview.max_payload_kb": 512,
+                        "preview.middleware": ["web", "signed"],
+                        "preview.modal_device_presets.desktop.height": null,
+                        "preview.modal_device_presets.desktop.rotatable": false,
+                        "preview.modal_device_presets.desktop.width": null,
+                        "preview.modal_device_presets.mobile.height": "844px",
+                        "preview.modal_device_presets.mobile.rotatable": true,
+                        "preview.modal_device_presets.mobile.width": "390px",
+                        "preview.modal_device_presets.tablet.height": "768px",
+                        "preview.modal_device_presets.tablet.rotatable": true,
+                        "preview.modal_device_presets.tablet.width": "1024px",
+                        "preview.modal_initial_device_preset": "desktop",
+                        "preview.route_prefix": "capell-filament-peek",
+                        "preview.ttl_minutes": 15
+                    }
+                },
+                "config-keys": [
+                    "capell-filament-peek",
+                    "capell-filament-peek.enabled",
+                    "capell-filament-peek.preview",
+                    "capell-filament-peek.preview.allow_iframe_overflow",
+                    "capell-filament-peek.preview.allow_iframe_pointer_events",
+                    "capell-filament-peek.preview.cache_store",
+                    "capell-filament-peek.preview.device_presets",
+                    "capell-filament-peek.preview.device_presets.fullscreen",
+                    "capell-filament-peek.preview.device_presets.fullscreen.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.fullscreen.height",
+                    "capell-filament-peek.preview.device_presets.fullscreen.icon",
+                    "capell-filament-peek.preview.device_presets.fullscreen.width",
+                    "capell-filament-peek.preview.device_presets.mobile",
+                    "capell-filament-peek.preview.device_presets.mobile.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.mobile.height",
+                    "capell-filament-peek.preview.device_presets.mobile.icon",
+                    "capell-filament-peek.preview.device_presets.mobile.width",
+                    "capell-filament-peek.preview.device_presets.tablet",
+                    "capell-filament-peek.preview.device_presets.tablet.canRotatePreset",
+                    "capell-filament-peek.preview.device_presets.tablet.height",
+                    "capell-filament-peek.preview.device_presets.tablet.icon",
+                    "capell-filament-peek.preview.device_presets.tablet.rotateIcon",
+                    "capell-filament-peek.preview.device_presets.tablet.width",
+                    "capell-filament-peek.preview.initial_device_preset",
+                    "capell-filament-peek.preview.max_payload_kb",
+                    "capell-filament-peek.preview.middleware",
+                    "capell-filament-peek.preview.middleware.0",
+                    "capell-filament-peek.preview.middleware.1",
+                    "capell-filament-peek.preview.modal_device_presets",
+                    "capell-filament-peek.preview.modal_device_presets.desktop",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.height",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.desktop.width",
+                    "capell-filament-peek.preview.modal_device_presets.mobile",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.height",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.mobile.width",
+                    "capell-filament-peek.preview.modal_device_presets.tablet",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.height",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.rotatable",
+                    "capell-filament-peek.preview.modal_device_presets.tablet.width",
+                    "capell-filament-peek.preview.modal_initial_device_preset",
+                    "capell-filament-peek.preview.route_prefix",
+                    "capell-filament-peek.preview.ttl_minutes"
+                ],
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider"
+                    ],
+                    "filament-peek.allowIframeOverflow": false,
+                    "filament-peek.allowIframePointerEvents": false,
+                    "filament-peek.devicePresets.fullscreen.canRotatePreset": false,
+                    "filament-peek.devicePresets.fullscreen.height": "100%",
+                    "filament-peek.devicePresets.fullscreen.icon": "heroicon-o-computer-desktop",
+                    "filament-peek.devicePresets.fullscreen.width": "100%",
+                    "filament-peek.devicePresets.mobile.canRotatePreset": true,
+                    "filament-peek.devicePresets.mobile.height": "844px",
+                    "filament-peek.devicePresets.mobile.icon": "heroicon-o-device-phone-mobile",
+                    "filament-peek.devicePresets.mobile.width": "390px",
+                    "filament-peek.devicePresets.tablet.canRotatePreset": true,
+                    "filament-peek.devicePresets.tablet.height": "768px",
+                    "filament-peek.devicePresets.tablet.icon": "heroicon-o-device-tablet",
+                    "filament-peek.devicePresets.tablet.rotateIcon": true,
+                    "filament-peek.devicePresets.tablet.width": "1024px",
+                    "filament-peek.initialDevicePreset": "fullscreen"
+                },
+                "routes": [
+                    [
+                        "capell-filament-peek.preview",
+                        "capell-filament-peek/preview/{token}",
+                        ["GET", "HEAD"],
+                        ["web", "signed"],
+                        "Capell\\FilamentPeek\\Http\\Controllers\\PagePreviewController",
+                        {
+                            "as": "capell-filament-peek.preview",
+                            "domain": null,
+                            "prefix": "capell-filament-peek",
+                            "where": []
+                        }
+                    ]
+                ],
+                "views": {
+                    "capell-filament-peek": ["<package>/resources/views"]
+                }
+            },
+            "removableUninstalledSurfaces": []
+        }
+    }
+}

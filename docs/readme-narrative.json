@@ -1,0 +1,13 @@
+{
+    "whyItMatters": {
+        "developers": {
+            "text": "Snapshot creation, lookup, state storage, and rendering are separate Actions behind typed data and a preview-state contract, with no database schema required.",
+            "evidence": [
+                "src/Data/PagePreviewSnapshotData.php",
+                "src/Contracts/StoresLayoutBuilderPreviewState.php",
+                "src/Actions/StoreLayoutBuilderPreviewStateAction.php",
+                "tests/Unit/SnapshotActionTest.php"
+            ]
+        }
+    }
+}
