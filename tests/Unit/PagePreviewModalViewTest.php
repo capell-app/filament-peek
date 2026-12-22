@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Vite;
+
 it('renders labelled device controls instead of icon-only buttons', function (): void {
     $html = view('capell-filament-peek::page-preview-modal')->render();
 
@@ -73,4 +75,14 @@ it('detects a failed or expired render without exposing the signed preview url',
     expect($html)
         ->toContain('data-capell-preview-ribbon')
         ->not->toContain('temporary_signed');
+});
+
+it('prints the response nonce on its script, so an enforced content security policy runs it', function (): void {
+    $script = static fn (): string => preg_match('/<script[^>]*>/', view('capell-filament-peek::page-preview-modal')->render(), $tag) === 1 ? $tag[0] : '';
+
+    expect($script())->toStartWith('<script')->not->toContain('nonce');
+
+    Vite::useCspNonce('probe-nonce');
+
+    expect($script())->toContain(' nonce="probe-nonce"');
 });

@@ -4,6 +4,7 @@ All notable changes to `capell-app/filament-peek` will be documented in this fil
 
 ## Unreleased
 
+- The page preview modal's script now carries the response's Content-Security-Policy nonce, so previews open on a site that enforces a policy on the admin panel.
 - Revoked outstanding preview snapshots for a page when it is saved, so a signed preview URL no longer renders form state from before the save.
 
 ### 2026-06-06
