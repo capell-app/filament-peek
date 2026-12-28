@@ -9,8 +9,10 @@ use Capell\Core\Models\Site;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Contracts\FrontendResponseRenderer;
 use Capell\Frontend\Data\FrontendRenderContextData;
+use Capell\Frontend\Enums\FrontendRenderAudience;
 use Capell\Frontend\Support\Render\PublicViewQueryGuard;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
+use Capell\Frontend\Support\State\FrontendState;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -29,6 +31,8 @@ final class QueryGuardPreviewResponseRenderer implements FrontendResponseRendere
             'The preview render preparation event was not dispatched.',
         );
         $site = $context->site;
+        // The guard watches public pages only, and this fixture is about what it would catch.
+        resolve(FrontendState::class)->setFrontendData('renderAudience', FrontendRenderAudience::Public);
 
         $response = resolve(PublicViewQueryGuard::class)->guard(
             $context,

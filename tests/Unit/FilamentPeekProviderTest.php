@@ -33,7 +33,8 @@ it('offers the configured preview plugin and labelled page action when installed
     $preview = $actions->first(static fn (Action $action): bool => $action->getName() === 'peekPagePreview');
     throw_unless($preview instanceof Action, RuntimeException::class, 'Expected a preview action.');
     expect($panel->hasPlugin(FilamentPeekPlugin::make()->getId()))->toBeTrue()
-        ->and($preview->getLabel())->toBe(__('capell-filament-peek::actions.preview.label'));
+        ->and($preview->getLabel())->toBe(__('capell-filament-peek::actions.preview.label'))
+        ->and($preview->getLabel())->toBe('Preview');
 });
 
 it('registers the peek plugin through the panel extender', function (): void {

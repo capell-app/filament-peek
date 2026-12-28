@@ -15,6 +15,7 @@ use Capell\FilamentPeek\Tests\Fixtures\QueryGuardPreviewResponseRenderer;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Contracts\FrontendResponseRenderer;
 use Capell\Frontend\Data\FrontendRenderContextData;
+use Capell\Frontend\Enums\FrontendRenderAudience;
 use Capell\Frontend\Events\FrontendRenderPreparing;
 use Capell\Frontend\Support\Render\FrontendResponseRendererRegistry;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
@@ -501,4 +502,29 @@ it('keeps previews for other pages when one page is saved', function (): void {
     $saved->touch();
 
     $this->get($otherResult['url'])->assertOk();
+});
+
+it('draws unsaved changes as a preview, so that they name a missing block and stay out of the public caches', function (): void {
+    $this->actingAs($this->createUserWithRole('super_admin'));
+    $language = Language::factory()->create();
+    $site = Site::factory()->withTranslations($language)->language($language)->create();
+    $layout = Layout::factory()->site($site)->default()->create(['containers' => []]);
+    $page = Page::factory()->site($site)->layout($layout)->withTranslations($language)->create();
+    $snapshot = CreatePagePreviewSnapshotAction::run($page, ['name' => 'Preview'])['snapshot'];
+    resolve(FrontendResponseRendererRegistry::class)->register(new class implements FrontendResponseRenderer
+    {
+        public function runtime(): FrontendRuntime
+        {
+            return FrontendRuntime::Blade;
+        }
+
+        public function render(FrontendRenderContextData $context): SymfonyResponse
+        {
+            return response('<main>Drawn for: ' . resolve(FrontendContextReader::class)->renderPayload()->renderAudience?->value . '</main>');
+        }
+    });
+
+    $this->get(URL::temporarySignedRoute('capell-filament-peek.preview', now()->addMinute(), ['token' => $snapshot->token]))
+        ->assertOk()
+        ->assertSee('Drawn for: ' . FrontendRenderAudience::Preview->value);
 });

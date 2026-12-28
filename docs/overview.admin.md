@@ -4,11 +4,11 @@ Filament Peek lets you preview unsaved changes to a Page before you save it, so 
 
 ## Do I need to do anything?
 
-Usually no. When you edit a Page, use the **Preview changes** action in the header to open its preview. The action is available only when you can update that Page.
+Usually no. When you edit a Page, use the **Preview** badge beside the page's status to open its preview. The action is available only when you can update that Page.
 
 ## Where it shows up
 
-On a Page edit screen, in the **Preview changes** action in the header. It opens a modal that states the unsaved scope and how long the preview link stays valid, with labelled Desktop, Tablet, and Mobile buttons (plus Rotate where supported) so you can inspect the current unsaved form state at common viewport sizes. A mobile preview sizes itself to fit the modal rather than floating as a fixed-size box.
+On a Page edit screen, in the **Preview** badge beside the page's status. The badge shows once you have typed something, and while the page is not live or has a draft waiting. It opens a modal that states the unsaved scope and how long the preview link stays valid, with labelled Desktop, Tablet, and Mobile buttons (plus Rotate where supported) so you can inspect the current unsaved form state at common viewport sizes. A mobile preview sizes itself to fit the modal rather than floating as a fixed-size box.
 
 ## Good to know
 

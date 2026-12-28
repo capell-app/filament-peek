@@ -23,6 +23,7 @@ use Capell\Frontend\Actions\BuildPublicRenderPerformanceReportAction;
 use Capell\Frontend\Actions\ResolveFrontendRuntimeAction;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Data\FrontendRenderContextData;
+use Capell\Frontend\Enums\FrontendRenderAudience;
 use Capell\Frontend\Events\FrontendRenderPreparing;
 use Capell\Frontend\Support\Render\FrontendResponseRendererRegistry;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
@@ -334,7 +335,8 @@ final class RenderPagePreviewSnapshotAction
             ->withPage($page)
             ->withLayout($layout)
             ->withParams([])
-            ->withSlug(null);
+            ->withSlug(null)
+            ->setFrontendData('renderAudience', FrontendRenderAudience::Preview);
 
         if ($theme instanceof Theme) {
             $state->withTheme($theme);

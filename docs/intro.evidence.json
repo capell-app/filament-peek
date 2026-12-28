@@ -1,6 +1,6 @@
 [
     {
-        "claim": "A Preview changes button sits on a Page's edit screen",
+        "claim": "A Preview button sits on a Page's edit screen",
         "evidence": [
             "resources/lang/en/actions.php",
             "src/Filament/Actions/PeekPagePreviewAction.php",
@@ -42,7 +42,7 @@
         ]
     },
     {
-        "claim": "Preview changes covers Pages only, for people who may edit that page",
+        "claim": "Preview covers Pages only, for people who may edit that page",
         "evidence": [
             "src/Filament/Actions/PeekPagePreviewAction.php",
             "src/Actions/RenderPagePreviewSnapshotAction.php"

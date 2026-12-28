@@ -43,6 +43,7 @@ Filament Peek is an **Available** Capell package in the **Capell Essentials** pr
 
 - `CreatePagePreviewSnapshotAction`
 - `FindPagePreviewSnapshotAction`
+- `ReadPageFormAsSavedAction`
 - `RenderPagePreviewSnapshotAction`
 - `RevokePagePreviewSnapshotsAction`
 - `StoreLayoutBuilderPreviewStateAction`

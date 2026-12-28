@@ -2,9 +2,9 @@
 
 <!-- prettier-ignore-start -->
 
-Press Preview changes on a Page's edit screen and a window opens over the editor, showing the page in your site's real theme with everything you have typed so far. Filament Peek adds that button, and using it saves nothing and publishes nothing.
+Press Preview on a Page's edit screen and a window opens over the editor, showing the page in your site's real theme with everything you have typed so far. Filament Peek adds that button, and using it saves nothing and publishes nothing.
 
-By default the preview lasts 15 minutes, and only you can open it. A link sent to a colleague or client shows Preview unavailable. To share changes for review and sign-off, use Publishing Studio. It is a separate package that gives reviewers a preview link of their own and lets them approve changes before they are published. Preview changes covers Pages only, for people who may already edit that page.
+By default the preview lasts 15 minutes, and only you can open it. A link sent to a colleague or client shows Preview unavailable. To share changes for review and sign-off, use Publishing Studio. It is a separate package that gives reviewers a preview link of their own and lets them approve changes before they are published. Preview covers Pages only, for people who may already edit that page.
 
 Your new headline and swapped photo show up, and so does a moved block if you use the page builder. A banner across the top reads Unsaved preview, not published, and clicking inside the frame is limited. The preview will not match the live page pixel for pixel. Desktop, Tablet and Mobile buttons resize the window, and Rotate turns a tablet or phone sideways.
 
@@ -14,11 +14,11 @@ Filament Peek lets you preview unsaved changes to a Page before you save it, so 
 
 ## Do I need to do anything?
 
-Usually no. When you edit a Page, use the **Preview changes** action in the header to open its preview. The action is available only when you can update that Page.
+Usually no. When you edit a Page, use the **Preview** badge beside the page's status to open its preview. The action is available only when you can update that Page.
 
 ## Where it shows up
 
-On a Page edit screen, in the **Preview changes** action in the header. It opens a modal that states the unsaved scope and how long the preview link stays valid, with labelled Desktop, Tablet, and Mobile buttons (plus Rotate where supported) so you can inspect the current unsaved form state at common viewport sizes. A mobile preview sizes itself to fit the modal rather than floating as a fixed-size box.
+On a Page edit screen, in the **Preview** badge beside the page's status. The badge shows once you have typed something, and while the page is not live or has a draft waiting. It opens a modal that states the unsaved scope and how long the preview link stays valid, with labelled Desktop, Tablet, and Mobile buttons (plus Rotate where supported) so you can inspect the current unsaved form state at common viewport sizes. A mobile preview sizes itself to fit the modal rather than floating as a fixed-size box.
 
 ## Good to know
 

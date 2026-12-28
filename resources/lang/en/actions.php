@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'preview' => [
-        'label' => 'Preview changes',
+        'label' => 'Preview',
         'tooltip' => 'Preview your current unsaved changes without saving them',
         'modal_title' => 'Preview changes',
         'scope_label' => 'Unsaved changes - not published',

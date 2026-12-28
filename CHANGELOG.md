@@ -4,6 +4,11 @@ All notable changes to `capell-app/filament-peek` will be documented in this fil
 
 ## Unreleased
 
+- The button on the page form says **Preview**, with an icon. It was **Preview changes**.
+- **Preview** is a small badge beside the page's status where the page form has one button for saving. It shows once something is typed, and while the page is not live or has a draft waiting.
+- The preview route answers only while the extension is on. On a site that saves its routes with `route:cache` this follows the extension's state at each request, so turning it on needs no new deployment.
+- A preview of unsaved changes counts as a preview everywhere: it names a block that cannot be shown, and never reads or fills the caches that visitors are served from.
+- **Preview changes** shows the page's text as visitors will see it. It used to print the editor's own code in place of the text.
 - The page preview modal's script now carries the response's Content-Security-Policy nonce, so previews open on a site that enforces a policy on the admin panel.
 - Revoked outstanding preview snapshots for a page when it is saved, so a signed preview URL no longer renders form state from before the save.
 

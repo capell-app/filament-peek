@@ -8,6 +8,7 @@ use Capell\Admin\Filament\Resources\Pages\Pages\EditPage;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Page;
 use Capell\FilamentPeek\Actions\CreatePagePreviewSnapshotAction;
+use Capell\FilamentPeek\Actions\ReadPageFormAsSavedAction;
 use Capell\FilamentPeek\Providers\FilamentPeekServiceProvider;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
@@ -32,7 +33,7 @@ final class PeekPagePreviewAction extends Action
                     return;
                 }
 
-                $formState = $this->formState($livewire);
+                $formState = ReadPageFormAsSavedAction::run($livewire);
 
                 $snapshot = CreatePagePreviewSnapshotAction::run(
                     page: $record,
@@ -56,14 +57,6 @@ final class PeekPagePreviewAction extends Action
     public static function getDefaultName(): string
     {
         return 'peekPagePreview';
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function formState(EditPage $livewire): array
-    {
-        return $livewire->data ?? [];
     }
 
     /**

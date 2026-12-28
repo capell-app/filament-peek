@@ -22,7 +22,7 @@ return [
         | on boot. They only shape the vendor's own shared preview modal,
         | which Publishing Studio's WorkspacePeekPreviewAction still uses
         | directly via Peek::registerPreviewModal(). PeekPagePreviewAction
-        | (the Page-edit "Preview changes" action) no longer depends on
+        | (Preview beside the status of a page) no longer depends on
         | this: it renders its own Capell-owned modal, configured below
         | under `modal_device_presets`. Keep this block's shape
         | (`icon`/`canRotatePreset`/`rotateIcon`) matching the vendor

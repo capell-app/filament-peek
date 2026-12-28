@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'preview' => [
-        'label' => 'Änderungen in der Vorschau anzeigen',
+        'label' => 'Vorschau',
         'tooltip' => 'Zeigen Sie Ihre aktuellen, noch nicht gespeicherten Änderungen in der Vorschau an, ohne sie zu speichern',
         'modal_title' => 'Änderungen in der Vorschau anzeigen',
         'scope_label' => 'Nicht gespeicherte Änderungen – nicht veröffentlicht',

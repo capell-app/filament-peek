@@ -7,7 +7,7 @@
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
     "launchStatus": "shipped",
-    "description": "Adds a Preview changes button to the Page editor that shows your unsaved edits in the real theme, with Desktop, Tablet and Mobile views.",
+    "description": "Adds a Preview button to the Page editor that shows your unsaved edits in the real theme, with Desktop, Tablet and Mobile views.",
     "product": {
         "group": "Capell Essentials",
         "tier": "free",
@@ -130,12 +130,12 @@
     },
     "marketplace": {
         "summary": "See how a new headline or photo will look in your real theme before you save, with nothing saved or published.",
-        "description": "Filament Peek puts a Preview changes button on a Page's edit screen. It renders what is currently in the form, including an unsaved page-builder arrangement, using the site's real theme and layout, with a clear Unsaved preview banner. Editors switch between Desktop, Tablet and Mobile and rotate the smaller sizes. Previews are private to the editor who opened them, expire after 15 minutes by default and are not indexed by search engines. No new permissions are added, and it needs a working cache but no database changes.",
+        "description": "Filament Peek puts a Preview button on a Page's edit screen. It renders what is currently in the form, including an unsaved page-builder arrangement, using the site's real theme and layout, with a clear Unsaved preview banner. Editors switch between Desktop, Tablet and Mobile and rotate the smaller sizes. Previews are private to the editor who opened them, expire after 15 minutes by default and are not indexed by search engines. No new permissions are added, and it needs a working cache but no database changes.",
         "problem": "I save half-finished pages just to see how a headline or image will look.",
         "outcome": "Editors preview unsaved Page edits in the real theme on three device sizes, then save only when happy.",
         "faq": [
             {
-                "question": "Does Preview changes save or publish anything?",
+                "question": "Does Preview save or publish anything?",
                 "answer": "No. It shows the page in your site's real theme with everything you have typed so far, and it saves nothing and publishes nothing."
             },
             {
@@ -159,7 +159,7 @@
             {
                 "path": "docs/screenshots/page-edit-preview-actions.png",
                 "alt": "Page edit screen for a page called Events with a Preview changes button in the row of buttons above the title field",
-                "caption": "The Preview changes button sits at the top of a page's edit screen."
+                "caption": "The Preview button sits at the top of a page's edit screen."
             },
             {
                 "path": "docs/assets/marketplace/extension-card.jpg",

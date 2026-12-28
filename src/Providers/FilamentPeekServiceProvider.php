@@ -14,6 +14,7 @@ use Capell\Core\Support\Packages\RouteGroupIsolation;
 use Capell\FilamentPeek\Actions\RevokePagePreviewSnapshotsAction;
 use Capell\FilamentPeek\Filament\Extenders\FilamentPeekPanelExtender;
 use Capell\FilamentPeek\Filament\Extenders\PagePeekPreviewActionExtender;
+use Capell\FilamentPeek\Http\Middleware\EnsureFilamentPeekIsOn;
 use Filament\Facades\Filament;
 use Illuminate\Routing\Router;
 use Override;
@@ -32,8 +33,7 @@ final class FilamentPeekServiceProvider extends AbstractPackageServiceProvider
             ->name(self::$name)
             ->hasConfigFile()
             ->hasTranslations()
-            ->hasViews()
-            ->hasRoute('web');
+            ->hasViews();
     }
 
     #[Override]
@@ -43,13 +43,11 @@ final class FilamentPeekServiceProvider extends AbstractPackageServiceProvider
     }
 
     #[Override]
-    protected function bootPackageRoutes(): self
+    public function packageBooted(): void
     {
-        if (! $this->isPackageInstalled()) {
-            $this->registerRoutes();
+        if (EnsureFilamentPeekIsOn::routesAreBeingSaved()) {
+            EnsureFilamentPeekIsOn::guard($this->app->make(Router::class), $this->loadRoutes(...));
         }
-
-        return $this;
     }
 
     #[Override]
@@ -85,9 +83,15 @@ final class FilamentPeekServiceProvider extends AbstractPackageServiceProvider
     private function registerRoutes(): void
     {
         // Dependants need canonical preview routes before provider boot callbacks.
-        RouteGroupIsolation::run($this->app->make(Router::class), function (): void {
-            $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
-        });
+        // `route:cache` has already been given them by packageBooted(), whether or not the extension is on.
+        if (! EnsureFilamentPeekIsOn::routesAreBeingSaved()) {
+            RouteGroupIsolation::run($this->app->make(Router::class), $this->loadRoutes(...));
+        }
+    }
+
+    private function loadRoutes(): void
+    {
+        $this->loadRoutesFrom(__DIR__ . '/../../routes/web.php');
     }
 
     /**

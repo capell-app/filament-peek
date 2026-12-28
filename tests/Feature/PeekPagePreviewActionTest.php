@@ -40,8 +40,10 @@ it('creates the unsaved preview snapshot when the header action is clicked', fun
         ])
         ->create(['name' => 'Saved page name']);
 
-    $component = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
-        ->set('data.translations.0.title', 'Unsaved preview title')
+    $component = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()]);
+    // A stored language's row is keyed by its record.
+    $component
+        ->set(sprintf('data.translations.record-%s.title', $page->translation->getKey()), 'Unsaved preview title')
         ->callAction('peekPagePreview')
         ->assertDispatched('open-capell-page-preview-modal');
 
@@ -82,6 +84,9 @@ it('creates the unsaved preview snapshot when the header action is clicked', fun
     expect($snapshot)->not->toBeNull()
         ->and($snapshot->formState['name'])->toBe('Saved page name')
         ->and($snapshot->formState['translations'][0]['title'])->toBe('Unsaved preview title');
+
+    // An unchanged text is left out, so the preview draws the stored one.
+    expect(json_encode($snapshot->formState))->not->toContain('"type":"doc"');
 
     $page->refresh();
 
