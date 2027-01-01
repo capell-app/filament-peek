@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Capell\FilamentPeek\Http\Controllers;
 
+use Capell\Admin\Actions\Users\ResolveAdminLocaleForUserAction;
 use Capell\FilamentPeek\Actions\FindPagePreviewSnapshotAction;
 use Capell\FilamentPeek\Actions\RenderPagePreviewSnapshotAction;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +20,9 @@ final class PagePreviewController extends Controller
 {
     public function __invoke(string $token): Response
     {
+        // This address is not part of the admin panel, which gives each person their own language.
+        app()->setLocale(resolve(ResolveAdminLocaleForUserAction::class)->handle($this->previewUser()));
+
         $snapshot = FindPagePreviewSnapshotAction::run($token);
 
         if ($snapshot === null) {
@@ -80,16 +85,19 @@ final class PagePreviewController extends Controller
 
     private function userOwnsSnapshot(int|string $snapshotUserId): bool
     {
+        $user = $this->previewUser();
+
+        return $user instanceof Model && (string) $user->getAuthIdentifier() === (string) $snapshotUserId;
+    }
+
+    private function previewUser(): (Model&Authenticatable)|null
+    {
         $user = Filament::auth()->user();
 
         if (! $user instanceof Model) {
             $user = Auth::user();
         }
 
-        if (! $user instanceof Model) {
-            return false;
-        }
-
-        return (string) $user->getAuthIdentifier() === (string) $snapshotUserId;
+        return $user instanceof Model ? $user : null;
     }
 }

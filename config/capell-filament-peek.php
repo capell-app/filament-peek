@@ -93,6 +93,7 @@ return [
         'modal_initial_device_preset' => env('CAPELL_FILAMENT_PEEK_MODAL_INITIAL_DEVICE_PRESET', 'desktop'),
 
         'allow_iframe_overflow' => false,
+        // Off, a link or a form in the preview does nothing. On, a form in the preview is sent for real.
         'allow_iframe_pointer_events' => false,
     ],
 ];

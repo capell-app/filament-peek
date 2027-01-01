@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Capell\FilamentPeek\Actions;
 
 use Capell\Core\Contracts\Capabilities\LayoutWidgetHost;
+use Capell\Core\Contracts\Media\MediaContract;
+use Capell\Core\Contracts\Pageable;
 use Capell\Core\Enums\MediaCollectionEnum;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
@@ -15,6 +17,8 @@ use Capell\Core\Models\Site;
 use Capell\Core\Models\SiteDomain;
 use Capell\Core\Models\Theme;
 use Capell\Core\Models\Translation;
+use Capell\Core\Support\Permissions\PermissionTeamContext;
+use Capell\Core\Support\Permissions\SiteAccess;
 use Capell\FilamentPeek\Bridges\PublishingStudio\PeekWorkspaceBridge;
 use Capell\FilamentPeek\Data\LayoutBuilderPreviewStateData;
 use Capell\FilamentPeek\Data\PagePreviewSnapshotData;
@@ -25,6 +29,7 @@ use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Data\FrontendRenderContextData;
 use Capell\Frontend\Enums\FrontendRenderAudience;
 use Capell\Frontend\Events\FrontendRenderPreparing;
+use Capell\Frontend\Support\Locale\FrontendLocaleScope;
 use Capell\Frontend\Support\Render\FrontendResponseRendererRegistry;
 use Capell\Frontend\Support\Render\RenderHookRegistry;
 use Capell\Frontend\Support\State\FrontendState;
@@ -33,9 +38,12 @@ use Capell\Frontend\Support\View\ThemeViewRegistrar;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use LogicException;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -55,8 +63,11 @@ final class RenderPagePreviewSnapshotAction
 
     private function renderSnapshot(PagePreviewSnapshotData $snapshot): Response
     {
-        $page = Page::query()
-            ->with([
+        $class = $this->pageClass($snapshot);
+        $record = new $class;
+        $page = $class::query()
+            // An article has fewer relations than a page.
+            ->with(array_values(array_filter([
                 'blueprint',
                 'layout.theme.blueprint',
                 'media',
@@ -69,17 +80,22 @@ final class RenderPagePreviewSnapshotAction
                 'site.logoInverted',
                 'site.siteDomains.language',
                 'site.theme.blueprint',
-                'site.translation.language',
+                'site.translations.language',
                 'socialImage',
-                'translation.language',
                 'translations.language',
                 'type',
-            ])
+            ], static fn (string $relation): bool => $record->isRelation(Str::before($relation, '.')))))
             ->findOrFail($snapshot->pageId);
 
-        Gate::authorize('update', $page);
+        abort_unless($page instanceof Pageable, 404);
 
-        $previewPage = $this->previewPage($page, $snapshot);
+        // The preview is a request of its own, so the rights a person holds on the page's site are asked for here.
+        $user = Auth::user();
+        $previewPage = PermissionTeamContext::run($page->site_id, function () use ($page, $snapshot): Model&Pageable {
+            Gate::authorize('update', $page);
+
+            return $this->previewPage($page, $snapshot);
+        }, $user instanceof Model ? $user : null);
         $site = $previewPage->site;
 
         abort_unless($site instanceof Site, 404);
@@ -91,12 +107,17 @@ final class RenderPagePreviewSnapshotAction
         abort_unless($language instanceof Language, 404);
         abort_unless($layout instanceof Layout, 404);
 
+        // The site's own words, such as its name in the header, follow the language of the page.
+        $site->setRelation('translation', $site->translationFor($language) ?? $site->contextTranslation());
+
+        $localeScope = resolve(FrontendLocaleScope::class);
         $finder = view()->getFinder();
         throw_unless($finder instanceof FileViewFinder, LogicException::class, 'The preview view finder must support theme namespaces.');
         $originalThemePaths = $finder->getHints()['capell'] ?? [];
         $previousContextReader = $this->resolvedInstance(FrontendContextReader::class);
 
         try {
+            $localeScope->apply(filled($language->locale) ? (string) $language->locale : (string) $language->code);
             $this->registerThemeViews($theme, $finder);
             $state = $snapshot->layoutBuilderState;
             $renderPreview = function () use ($site, $language, $previewPage, $layout, $theme): Response {
@@ -115,28 +136,42 @@ final class RenderPagePreviewSnapshotAction
 
             // Unsaved Layout Builder edits render through whichever package hosts layout widgets;
             // the host forgets them once the render ends.
-            $response = $state instanceof LayoutBuilderPreviewStateData
+            $response = $state instanceof LayoutBuilderPreviewStateData && $previewPage instanceof Page
                 ? resolve(LayoutWidgetHost::class)->withPreviewWidgets($previewPage, $language, $state->containers, $state->assets, static fn (bool $registered): Response => $renderPreview())
                 : $renderPreview();
         } finally {
             $finder->flush();
             $finder->replaceNamespace('capell', $originalThemePaths);
             $this->restoreFrontendContextReader($previousContextReader);
+            $localeScope->restore();
         }
 
         return $this->withPreviewRibbon($response);
     }
 
-    private function previewPage(Page $page, PagePreviewSnapshotData $snapshot): Page
+    /** @return class-string<Model> */
+    private function pageClass(PagePreviewSnapshotData $snapshot): string
+    {
+        if ($snapshot->pageType === null) {
+            return Page::class;
+        }
+
+        $class = Relation::getMorphedModel($snapshot->pageType) ?? $snapshot->pageType;
+        abort_unless(is_subclass_of($class, Model::class) && is_subclass_of($class, Pageable::class), 404);
+
+        return $class;
+    }
+
+    private function previewPage(Model&Pageable $page, PagePreviewSnapshotData $snapshot): Model&Pageable
     {
         $previewPage = clone $page;
         $previewPage->exists = true;
-        $previewPage->forceFill($this->pageAttributes($snapshot->formState));
+        $previewPage->forceFill($this->pageAttributes($page, $snapshot->formState));
 
-        $site = $this->resolveSite($page, $previewPage);
+        $site = $page->site;
         $layout = $this->resolveLayout($page, $previewPage, $snapshot);
         $translations = $this->previewTranslations($page, $previewPage, $snapshot->formState);
-        $translation = $this->currentTranslation($page, $translations);
+        $translation = $this->currentTranslation($page, $translations, $snapshot->languageId);
         $pageUrls = $this->previewPageUrls($page, $translation);
         $media = $this->previewMedia($page, $snapshot->formState);
 
@@ -145,9 +180,15 @@ final class RenderPagePreviewSnapshotAction
         $previewPage->setRelation('translations', $translations);
         $previewPage->setRelation('translation', $translation);
         $previewPage->setRelation('pageUrls', $pageUrls);
-        $previewPage->setRelation('pageUrl', $pageUrls->first());
+        $previewPage->setRelation('pageUrl', $pageUrls->firstWhere('language_id', $translation?->language_id) ?? $pageUrls->first());
         $previewPage->setRelation('media', $media);
-        $previewPage->setRelation('image', $media->firstWhere('collection_name', MediaCollectionEnum::Image->value));
+
+        // Read again, because the form says which library picture is chosen now. An event has none. An upload may be unsaved,
+        // so it comes from the form's files.
+        $chosen = $this->libraryPicture($page, $previewPage->unsetRelation('image'));
+        $previewPage->setRelation('image', $chosen instanceof MediaContract && ! $chosen instanceof Media
+            ? $chosen
+            : $media->firstWhere('collection_name', MediaCollectionEnum::Image->value));
         $previewPage->setRelation('socialImage', $media->firstWhere('collection_name', MediaCollectionEnum::SocialImage->value));
 
         if ($page->relationLoaded('blueprint')) {
@@ -158,12 +199,16 @@ final class RenderPagePreviewSnapshotAction
     }
 
     /**
+     * What the form changes on the page. A page stays on its site, so the site is not among them.
+     *
      * @param  array<string, mixed>  $formState
      * @return array<string, mixed>
      */
-    private function pageAttributes(array $formState): array
+    private function pageAttributes(Model&Pageable $page, array $formState): array
     {
-        return Arr::only($formState, [
+        $attributes = Arr::only($formState, [
+            // An article or event has fields of its own, such as its writer.
+            ...$page instanceof Page ? [] : array_diff($page->getFillable(), ['site_id']),
             'admin',
             'layout_id',
             'meta',
@@ -173,23 +218,25 @@ final class RenderPagePreviewSnapshotAction
             'uuid',
             'visible_from',
             'visible_until',
-            'site_id',
             'blueprint_id',
         ]);
-    }
 
-    private function resolveSite(Page $page, Page $previewPage): ?Site
-    {
-        if ((int) $previewPage->site_id === (int) $page->site_id && $page->relationLoaded('site')) {
-            return $page->site;
+        $parentId = $attributes['parent_id'] ?? null;
+
+        if (filled($parentId) && (int) $parentId !== (int) $page->parent_id && ! $this->isOnSiteOf($page, $parentId)) {
+            unset($attributes['parent_id']);
         }
 
-        return Site::query()
-            ->with(['language', 'siteDomains', 'theme'])
-            ->find($previewPage->site_id);
+        return $attributes;
     }
 
-    private function resolveLayout(Page $page, Page $previewPage, PagePreviewSnapshotData $snapshot): ?Layout
+    private function isOnSiteOf(Model&Pageable $page, mixed $parentId): bool
+    {
+        return is_numeric($parentId)
+            && $page::query()->whereKey((int) $parentId)->where('site_id', $page->site_id)->exists();
+    }
+
+    private function resolveLayout(Model&Pageable $page, Model&Pageable $previewPage, PagePreviewSnapshotData $snapshot): ?Layout
     {
         $layoutId = $snapshot->layoutBuilderState->layoutId ?? (int) $previewPage->layout_id;
         $loadedLayout = $page->layout;
@@ -197,6 +244,13 @@ final class RenderPagePreviewSnapshotAction
         $layout = ((int) $page->layout_id === $layoutId && $page->relationLoaded('layout') && $loadedLayout instanceof Layout)
             ? clone $loadedLayout
             : Layout::query()->with('theme')->find($layoutId);
+
+        // A layout the page could not be saved with, or one that is gone, is not drawn: the page keeps its own.
+        if ($layoutId !== (int) $page->layout_id && (! $layout instanceof Layout || ! $this->mayUseLayout($page, $layout))) {
+            $previewPage->setAttribute('layout_id', $page->layout_id);
+
+            return $loadedLayout instanceof Layout ? clone $loadedLayout : null;
+        }
 
         if (! $layout instanceof Layout) {
             return null;
@@ -209,11 +263,41 @@ final class RenderPagePreviewSnapshotAction
         return $layout;
     }
 
+    private function mayUseLayout(Model&Pageable $page, Layout $layout): bool
+    {
+        return ($layout->site_id === null || (int) $layout->site_id === (int) $page->site_id)
+            && SiteAccess::forActor(Auth::user(), acrossAssignedSites: true)->canUseLayout($layout);
+    }
+
+    /** The library picture the form names, when this person may choose it. Otherwise the page keeps the one it has. */
+    private function libraryPicture(Model&Pageable $page, Model&Pageable $previewPage): ?Model
+    {
+        $chosen = $previewPage->getRelationValue('image');
+
+        if (! $chosen instanceof Model) {
+            return null;
+        }
+
+        if ($chosen instanceof Media || Gate::allows('view', $chosen)) {
+            return $chosen;
+        }
+
+        $saved = $page->getRelationValue('image');
+
+        return $saved instanceof Model ? $saved : null;
+    }
+
+    private function mayUseMedia(Model&Pageable $page, Media $media): bool
+    {
+        return $page->is($media->model)
+            || SiteAccess::forActor(Auth::user(), acrossAssignedSites: true)->canUseMedia($media);
+    }
+
     /**
      * @param  array<string, mixed>  $formState
      * @return EloquentCollection<int, Translation>
      */
-    private function previewTranslations(Page $page, Page $previewPage, array $formState): EloquentCollection
+    private function previewTranslations(Model&Pageable $page, Model&Pageable $previewPage, array $formState): EloquentCollection
     {
         $translations = new EloquentCollection($page->relationLoaded('translations')
             ? $page->translations->map(function (Model $translation): Translation {
@@ -262,11 +346,15 @@ final class RenderPagePreviewSnapshotAction
     }
 
     /**
+     * The language that is open in the form, or else the site's own.
+     *
      * @param  EloquentCollection<int, Translation>  $translations
      */
-    private function currentTranslation(Page $page, EloquentCollection $translations): ?Translation
+    private function currentTranslation(Model&Pageable $page, EloquentCollection $translations, ?int $languageId): ?Translation
     {
-        $currentLanguageId = $page->translation?->language_id;
+        // The Pageable contract does not promise contextTranslation(), which pages, articles and events all have.
+        $current = method_exists($page, 'contextTranslation') ? $page->contextTranslation() : $page->translation;
+        $currentLanguageId = $languageId ?? ($current instanceof Translation ? $current->language_id : null);
 
         if ($currentLanguageId !== null) {
             $translation = $translations->first(
@@ -284,7 +372,7 @@ final class RenderPagePreviewSnapshotAction
     /**
      * @return EloquentCollection<int, PageUrl>
      */
-    private function previewPageUrls(Page $page, ?Translation $translation): EloquentCollection
+    private function previewPageUrls(Model&Pageable $page, ?Translation $translation): EloquentCollection
     {
         $pageUrls = (new PageUrl)->newCollection($page->relationLoaded('pageUrls')
             ? $page->pageUrls->map(fn (PageUrl $pageUrl): PageUrl => clone $pageUrl)
@@ -324,7 +412,7 @@ final class RenderPagePreviewSnapshotAction
     private function seedFrontendContext(
         Site $site,
         Language $language,
-        Page $page,
+        Model&Pageable $page,
         Layout $layout,
         ?Theme $theme,
         ?SiteDomain $siteDomain,
@@ -352,7 +440,7 @@ final class RenderPagePreviewSnapshotAction
         return $state;
     }
 
-    private function previewSiteDomain(Site $site, Page $page, Language $language): ?SiteDomain
+    private function previewSiteDomain(Site $site, Model&Pageable $page, Language $language): ?SiteDomain
     {
         $pageDomain = $page->relationLoaded('pageUrl')
             ? $page->pageUrl?->siteDomain
@@ -378,7 +466,7 @@ final class RenderPagePreviewSnapshotAction
 
     private function render(
         FrontendContextReader $context,
-        Page $page,
+        Model&Pageable $page,
         Site $site,
         Language $language,
         Layout $layout,
@@ -490,7 +578,7 @@ REGEX;
      * @param  array<string, mixed>  $formState
      * @return EloquentCollection<int, Media>
      */
-    private function previewMedia(Page $page, array $formState): EloquentCollection
+    private function previewMedia(Model&Pageable $page, array $formState): EloquentCollection
     {
         $media = [];
         $pageMedia = $page->getRelation('media');
@@ -514,9 +602,18 @@ REGEX;
                 continue;
             }
 
+            if (blank($formState[$field])) {
+                // The picture was removed in the form, and saving would delete it.
+                $media = $this->newMediaCollection(array_values($media
+                    ->reject(fn (Media $candidate): bool => $candidate->collection_name === $collection->value)
+                    ->all()));
+
+                continue;
+            }
+
             $previewMedia = $this->mediaFromFieldState($formState[$field], $collection);
 
-            if (! $previewMedia instanceof Media) {
+            if (! $previewMedia instanceof Media || ! $this->mayUseMedia($page, $previewMedia)) {
                 continue;
             }
 

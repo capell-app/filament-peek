@@ -6,7 +6,7 @@ Press Preview on a Page's edit screen and a window opens over the editor, showin
 
 By default the preview lasts 15 minutes, and only you can open it. A link sent to a colleague or client shows Preview unavailable. To share changes for review and sign-off, use Publishing Studio. It is a separate package that gives reviewers a preview link of their own and lets them approve changes before they are published. Preview covers Pages only, for people who may already edit that page.
 
-Your new headline and swapped photo show up, and so does a moved block if you use the page builder. A banner across the top reads Unsaved preview, not published, and clicking inside the frame is limited. The preview will not match the live page pixel for pixel. Desktop, Tablet and Mobile buttons resize the window, and Rotate turns a tablet or phone sideways.
+Your new headline and text show up, and so does a moved block if you use the page builder. A photo you have just uploaded appears once the page is saved. A banner across the top reads Unsaved preview, not published, and links and forms inside the frame do nothing. The preview will not match the live page pixel for pixel. Desktop, Tablet and Mobile buttons resize the window, and Rotate turns a tablet or phone sideways.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/filament-peek).
 - **Licence:** Published under MIT in `composer.json`.
@@ -44,6 +44,7 @@ Snapshot creation, lookup, state storage, and rendering are separate Actions beh
 - Labelled Desktop, Tablet, and Mobile device controls (admin).
 - Rotating the Mobile preview to landscape (admin).
 - Page edit preview actions with admin sidebar menu open (admin).
+- Close-up of unsaved changes in a preview (admin).
 
 ## Install Impact
 

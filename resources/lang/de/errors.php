@@ -8,7 +8,7 @@ return [
     'forbidden_title' => 'Vorschau nicht verfügbar',
     'forbidden_body' => 'Diese Vorschau gehört zu einer anderen Admin-Sitzung.',
     'payload_invalid' => 'Der Vorschaustatus konnte nicht vorbereitet werden.',
-    'payload_too_large' => 'Der Vorschaustatus ist zu groß, um zwischengespeichert zu werden. Speichern Sie Ihre Arbeit, bevor Sie eine neue Vorschau öffnen.',
+    'payload_too_large' => 'Diese Seite ist zu groß für eine Vorschau vor dem Speichern. Speichern Sie die Seite und öffnen Sie dann eine neue Vorschau.',
     'render_title' => 'Vorschau konnte nicht dargestellt werden',
     'render_body' => 'Schließen Sie diese Vorschau und versuchen Sie es erneut. Wenn der Fehler weiterhin auftritt, speichern Sie Ihre Arbeit, bevor Sie den Editor aktualisieren.',
 ];

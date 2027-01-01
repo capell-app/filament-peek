@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "f685b3a027cfb663e84e287769ac2f0143c9c534",
+                "commit": "c1a6b15306779c0f1b5569e80cd4888bac332ef6",
                 "providers": {
-                    "Providers/FilamentPeekServiceProvider.php": "fbc46c82573603f758548a210d81ff899f9972cf21f1719ef72394cac8016628"
+                    "Providers/FilamentPeekServiceProvider.php": "9f54b1d2953dccae38a403337af3a189c57eea46a410c2ce88c3f18470b574a9"
                 },
                 "configure": null
             },
@@ -129,28 +129,6 @@
                     "filament-peek.devicePresets.tablet.rotateIcon": true,
                     "filament-peek.devicePresets.tablet.width": "1024px",
                     "filament-peek.initialDevicePreset": "fullscreen"
-                },
-                "listeners": {
-                    "eloquent.saved: Capell\\Core\\Models\\Page": [
-                        [
-                            "<package>/src/Providers/FilamentPeekServiceProvider.php",
-                            "static Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider(Capell\\Core\\Models\\Page $page):void source=e02e68c3fadae32ddb29bb4c77a08f64",
-                            []
-                        ]
-                    ]
-                },
-                "listeners-positions": {
-                    "eloquent.saved: Capell\\Core\\Models\\Page": [
-                        {
-                            "after": null,
-                            "before": "Capell\\Core\\Observers\\PageObserver@saved",
-                            "entry": [
-                                "<package>/src/Providers/FilamentPeekServiceProvider.php",
-                                "static Capell\\FilamentPeek\\Providers\\FilamentPeekServiceProvider(Capell\\Core\\Models\\Page $page):void source=e02e68c3fadae32ddb29bb4c77a08f64",
-                                []
-                            ]
-                        }
-                    ]
                 },
                 "livewire": {
                     "classComponents": {

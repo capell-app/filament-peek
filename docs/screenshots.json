@@ -157,6 +157,72 @@
                     "selector": ".fi-sidebar.fi-sidebar-open"
                 }
             ]
+        },
+        {
+            "id": "filament-peek-close-up",
+            "title": "Close-up of unsaved changes in a preview.",
+            "package": "filament-peek",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "/screenshot-fixtures/filament-peek/home-page",
+            "url": "/screenshot-fixtures/filament-peek/home-page",
+            "required": false,
+            "fixtureKind": "installed-app-disposable-seed",
+            "scenario": "admin-form",
+            "requiresPackages": ["capell-app/layout-builder"],
+            "waitForFrameContent": {
+                "frame": "[data-capell-page-preview-modal] iframe",
+                "content": "[data-capell-preview-ribbon]"
+            },
+            "waitFor": "input[id$=\".page-title.title\"]",
+            "interactions": [
+                {
+                    "type": "fill",
+                    "selector": "input[id$=\".page-title.title\"]",
+                    "value": "Marrowby Reading Room: books, pots and a warm place to meet"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "button[wire\\:click*=\"peekPagePreview\"]"
+                },
+                {
+                    "type": "click",
+                    "selector": "button[wire\\:click*=\"peekPagePreview\"]"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": "[data-capell-page-preview-modal] [role=\"dialog\"]"
+                }
+            ],
+            "requiredViewport": {
+                "width": 1100,
+                "height": 900
+            },
+            "colorSchemes": ["light"],
+            "closeUp": {
+                "selector": "[data-capell-page-preview-modal] [role=\"dialog\"]",
+                "width": 700,
+                "height": 470,
+                "frame": {
+                    "ground": "mint",
+                    "part": {
+                        "x": 17,
+                        "y": 19,
+                        "width": 656,
+                        "height": 346
+                    },
+                    "focus": {
+                        "x": 26,
+                        "y": 27,
+                        "width": 330,
+                        "height": 72
+                    },
+                    "zoom": 1.25
+                }
+            },
+            "useCase": "Someone choosing an extension sees unsaved changes in a preview, large enough to read on a phone.",
+            "notes": "Leads the Marketplace gallery. The crop is 16:10; keep the whole subject inside it.",
+            "screenshotPath": "packages/filament-peek/docs/screenshots/filament-peek-close-up.webp"
         }
     ]
 }

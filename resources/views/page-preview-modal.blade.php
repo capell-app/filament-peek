@@ -23,14 +23,12 @@
 
     $initialDevice = config('capell-filament-peek.preview.modal_initial_device_preset', 'desktop');
     $initialDevice = is_string($initialDevice) && $initialDevice !== '' ? $initialDevice : 'desktop';
-    $allowIframePointerEvents = (bool) config('capell-filament-peek.preview.allow_iframe_pointer_events', false);
 @endphp
 
 <div
     x-data="capellPagePreviewModal({
         devices: @js($devices),
         initialDevice: @js($initialDevice),
-        allowIframePointerEvents: @js($allowIframePointerEvents),
         closeLabel: @js(__('capell-filament-peek::actions.preview.close')),
         loadingLabel: @js(__('capell-filament-peek::actions.preview.loading')),
         unavailableLabel: @js(__('capell-filament-peek::actions.preview.unavailable')),
@@ -156,7 +154,7 @@
                     x-bind:style="frameStyle"
                     x-on:load="onFrameLoad()"
                     class="capell-peek-frame"
-                    title="Page preview"
+                    title="{{ __('capell-filament-peek::actions.preview.frame_title') }}"
                     frameborder="0"
                 ></iframe>
             </div>
@@ -194,13 +192,10 @@
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
             overflow: hidden;
         }
-        @media(prefers-color-scheme: dark)
-        {
-                   [data-capell-page-preview-modal] .capell-peek-panel {
-                       background: #1e293b;
-                       color: #f8fafc;
-                   }
-               }
+        .dark [data-capell-page-preview-modal] .capell-peek-panel {
+            background: #1e293b;
+            color: #f8fafc;
+        }
 
                [data-capell-page-preview-modal] .capell-peek-header {
                    display: flex;
@@ -240,13 +235,10 @@
                    font-size: 0.75rem;
                    color: #64748b;
                }
-        @media(prefers-color-scheme: dark)
-        {
-                   [data-capell-page-preview-modal] .capell-peek-scope,
-                   [data-capell-page-preview-modal] .capell-peek-ttl {
-                       color: #94a3b8;
-                   }
-               }
+        .dark [data-capell-page-preview-modal] .capell-peek-scope,
+        .dark [data-capell-page-preview-modal] .capell-peek-ttl {
+            color: #94a3b8;
+        }
 
                [data-capell-page-preview-modal] .capell-peek-devices {
                    display: flex;
@@ -271,14 +263,11 @@
                    color: #ffffff;
                    border-color: #0f172a;
                }
-        @media(prefers-color-scheme: dark)
-        {
-                   [data-capell-page-preview-modal] .capell-peek-device-button.is-active {
-                       background: #f8fafc;
-                       color: #0f172a;
-                       border-color: #f8fafc;
-                   }
-               }
+        .dark [data-capell-page-preview-modal] .capell-peek-device-button.is-active {
+            background: #f8fafc;
+            color: #0f172a;
+            border-color: #f8fafc;
+        }
 
                [data-capell-page-preview-modal] .capell-peek-close-button {
                    border: none;
@@ -300,12 +289,9 @@
                    padding: 1rem;
                    background: #f1f5f9;
                }
-        @media(prefers-color-scheme: dark)
-        {
-                   [data-capell-page-preview-modal] .capell-peek-body {
-                       background: #0f172a;
-                   }
-               }
+        .dark [data-capell-page-preview-modal] .capell-peek-body {
+            background: #0f172a;
+        }
 
                [data-capell-page-preview-modal] .capell-peek-frame {
                    background: #ffffff;
@@ -324,12 +310,9 @@
                    border-radius: 0.5rem;
                    padding: 1rem;
                }
-        @media(prefers-color-scheme: dark)
-        {
-                   [data-capell-page-preview-modal] .capell-peek-status {
-                       background: rgba(15, 23, 42, 0.92);
-                   }
-               }
+        .dark [data-capell-page-preview-modal] .capell-peek-status {
+            background: rgba(15, 23, 42, 0.92);
+        }
 
                [data-capell-page-preview-modal] .capell-peek-recovery {
                    display: flex;
@@ -421,7 +404,6 @@
 
                     style.width = `min(${width}, 100%)`;
                     style.height = `min(${height}, 100%)`;
-                    style.pointerEvents = config.allowIframePointerEvents ? 'auto' : 'auto';
 
                     return style;
                 },

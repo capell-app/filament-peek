@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Capell\FilamentPeek\Actions;
 
-use Capell\Core\Models\Page;
+use Capell\Core\Contracts\Pageable;
 use Capell\FilamentPeek\Concerns\ResolvesPreviewContext;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
 
 /**
- * Drops every outstanding preview snapshot for a page, so a signed preview URL
+ * Drops every outstanding preview snapshot for a page or an article, so a signed preview URL
  * cannot keep showing form state from before the page was saved.
  */
 final class RevokePagePreviewSnapshotsAction
@@ -20,10 +21,10 @@ final class RevokePagePreviewSnapshotsAction
     use AsObject;
     use ResolvesPreviewContext;
 
-    public function handle(Page $page): int
+    public function handle(Model&Pageable $page): int
     {
         $store = Cache::store($this->previewCacheStore());
-        $indexKey = $this->pageSnapshotIndexCacheKey($this->modelIntKey($page));
+        $indexKey = $this->pageSnapshotIndexCacheKey($page);
         $tokens = $store->get($indexKey);
 
         if (! is_array($tokens)) {

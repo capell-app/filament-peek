@@ -9,6 +9,8 @@ use Capell\FilamentPeek\Actions\FindPagePreviewSnapshotAction;
 use Capell\FilamentPeek\Actions\StoreLayoutBuilderPreviewStateAction;
 use Capell\FilamentPeek\Contracts\StoresLayoutBuilderPreviewState;
 use Capell\FilamentPeek\Data\LayoutBuilderPreviewStateData;
+use Capell\FilamentPeek\Data\PagePreviewSnapshotData;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -30,6 +32,23 @@ it('stores private expiring page preview snapshots for the current user', functi
         ->and($result['snapshot']->userId)->toBe($user->getAuthIdentifier())
         ->and($result['snapshot']->formState['name'])->toBe('Unsaved page name')
         ->and(FindPagePreviewSnapshotAction::run($result['snapshot']->token))->not->toBeNull();
+});
+
+it('opens a preview while the form holds a picture that is not saved yet', function (): void {
+    // The stores of a real site write text, unlike the one the tests use.
+    config()->set('cache.stores.preview-writes-text', ['driver' => 'array', 'serialize' => true]);
+    config()->set('capell-filament-peek.preview.cache_store', 'preview-writes-text');
+    $this->actingAs($this->createUserWithRole('super_admin'));
+
+    $result = CreatePagePreviewSnapshotAction::run(Page::factory()->create(), [
+        'name' => 'Unsaved page name',
+        'image' => ['66666666-6666-4666-8666-666666666666' => UploadedFile::fake()->create('lighthouse.jpg', 4, 'image/jpeg')],
+    ]);
+
+    $stored = FindPagePreviewSnapshotAction::run($result['snapshot']->token);
+    throw_unless($stored instanceof PagePreviewSnapshotData, RuntimeException::class, 'The preview was not stored.');
+
+    expect($stored->formState)->toHaveKey('name', 'Unsaved page name');
 });
 
 it('returns null for missing preview snapshot tokens', function (): void {

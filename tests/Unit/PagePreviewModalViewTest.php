@@ -14,6 +14,14 @@ it('renders labelled device controls instead of icon-only buttons', function ():
         ->toContain(__('capell-filament-peek::actions.preview.rotate'));
 });
 
+it('names the preview for a screen reader in the language of the admin', function (): void {
+    app()->setLocale('de');
+
+    expect(view('capell-filament-peek::page-preview-modal')->render())
+        ->toContain('title="Seitenvorschau"')
+        ->not->toContain('Page preview');
+});
+
 it('exposes every configured toolbar label on the Alpine component state', function (): void {
     $html = view('capell-filament-peek::page-preview-modal')->render();
 
@@ -85,4 +93,17 @@ it('prints the response nonce on its script, so an enforced content security pol
     Vite::useCspNonce('probe-nonce');
 
     expect($script())->toContain(' nonce="probe-nonce"');
+});
+
+it('is dark when the admin is, whatever the computer is set to', function (): void {
+    expect(view('capell-filament-peek::page-preview-modal')->render())
+        ->toContain('.dark [data-capell-page-preview-modal]')
+        ->not->toContain('prefers-color-scheme');
+});
+
+it('names the language of the error page for screen readers', function (): void {
+    app()->setLocale('de');
+
+    expect(view('capell-filament-peek::preview-error', ['title' => 'Titel', 'body' => 'Text'])->render())
+        ->toContain('<html lang="de">');
 });

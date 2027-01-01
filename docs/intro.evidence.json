@@ -57,10 +57,17 @@
         ]
     },
     {
-        "claim": "Clicking inside the frame is limited, so the preview is not pixel-perfect",
+        "claim": "Links and forms inside the frame do nothing",
         "evidence": [
             "config/capell-filament-peek.php",
-            "resources/views/page-preview-modal.blade.php"
+            "resources/views/preview-ribbon.blade.php"
+        ]
+    },
+    {
+        "claim": "A photo that was just uploaded appears once the page is saved",
+        "evidence": [
+            "resources/lang/en/actions.php",
+            "src/Actions/CreatePagePreviewSnapshotAction.php"
         ]
     },
     {

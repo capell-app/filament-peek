@@ -321,6 +321,28 @@ it('overlays an existing unsaved featured image selection in the preview page co
         ->assertDontSee((string) $savedImage->uuid);
 });
 
+it('shows no picture once the picture is removed in the form', function (string $field, MediaCollectionEnum $collection, ?array $removed): void {
+    $this->actingAs($this->createUserWithRole('super_admin'));
+    registerPreviewTestRenderer();
+
+    $language = Language::factory()->create();
+    $site = Site::factory()->withTranslations($language)->language($language)->create();
+    $layout = Layout::factory()->site($site)->default()->create(['containers' => []]);
+    $page = Page::factory()->site($site)->layout($layout)->withTranslations($language)->create();
+    $savedImage = MediaFactory::new()->model($page)->collection($collection)->create([
+        'uuid' => '55555555-5555-4555-8555-555555555555',
+    ]);
+
+    $this->get(CreatePagePreviewSnapshotAction::run($page, [$field => $removed])['url'])
+        ->assertOk()
+        ->assertSee('Preview renderer reached')
+        ->assertDontSee((string) $savedImage->uuid);
+})->with([
+    'picture, Remove button' => ['image', MediaCollectionEnum::Image, null],
+    'picture, emptied file box' => ['image', MediaCollectionEnum::Image, []],
+    'sharing picture' => ['social_image', MediaCollectionEnum::SocialImage, []],
+]);
+
 it('overlays an existing unsaved social image selection in the preview page context', function (): void {
     $user = $this->createUserWithRole('super_admin');
     $this->actingAs($user);
@@ -528,3 +550,42 @@ it('draws unsaved changes as a preview, so that they name a missing block and st
         ->assertOk()
         ->assertSee('Drawn for: ' . FrontendRenderAudience::Preview->value);
 });
+
+it('draws a page on its own site, with a layout that site has', function (string $field, string $given): void {
+    $language = Language::factory()->create();
+    $site = Site::factory()->withTranslations($language)->language($language)->create(['name' => 'Bakery']);
+    $florist = Site::factory()->withTranslations($language)->language($language)->create(['name' => 'Florist']);
+    $layout = Layout::factory()->site($site)->default()->create(['name' => 'Bakery layout', 'containers' => []]);
+    $floristLayout = Layout::factory()->site($florist)->create(['name' => 'Florist layout', 'containers' => []]);
+    $page = Page::factory()->site($site)->layout($layout)->withTranslations($language)->create();
+
+    resolve(FrontendResponseRendererRegistry::class)->register(new class implements FrontendResponseRenderer
+    {
+        public function runtime(): FrontendRuntime
+        {
+            return FrontendRuntime::Blade;
+        }
+
+        public function render(FrontendRenderContextData $context): SymfonyResponse
+        {
+            return response(sprintf('<main>%s, %s</main>', $context->site?->name, $context->layout?->name));
+        }
+    });
+
+    $this->actingAs($this->createUserWithRole('super_admin'));
+
+    $url = CreatePagePreviewSnapshotAction::run($page, [$field => match ($given) {
+        'site' => $florist->getKey(),
+        'layout' => $floristLayout->getKey(),
+        default => $floristLayout->getKey() + 1000,
+    }])['url'];
+
+    $this->get($url)
+        ->assertOk()
+        ->assertDontSee('Florist')
+        ->assertSee('Bakery, Bakery layout');
+})->with([
+    'another site' => ['site_id', 'site'],
+    'a layout of another site' => ['layout_id', 'layout'],
+    'a layout that is gone' => ['layout_id', 'gone'],
+]);

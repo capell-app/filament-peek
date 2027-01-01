@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\FilamentPeek\Concerns;
 
+use Capell\FilamentPeek\Exceptions\PreviewCannotBePrepared;
 use Capell\FilamentPeek\Providers\FilamentPeekServiceProvider;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -59,7 +60,7 @@ trait ResolvesPreviewContext
                 'exception' => $jsonException::class,
             ]);
 
-            throw new RuntimeException(__('capell-filament-peek::errors.payload_invalid'), $jsonException->getCode(), previous: $jsonException);
+            throw new PreviewCannotBePrepared(__('capell-filament-peek::errors.payload_invalid'), $jsonException->getCode(), previous: $jsonException);
         }
 
         $bytes = strlen($encoded);
@@ -75,7 +76,7 @@ trait ResolvesPreviewContext
             'max_bytes' => $maxBytes,
         ]);
 
-        throw new RuntimeException(__('capell-filament-peek::errors.payload_too_large'));
+        throw new PreviewCannotBePrepared(__('capell-filament-peek::errors.payload_too_large'));
     }
 
     protected function snapshotCacheKey(string $token): string
@@ -83,9 +84,10 @@ trait ResolvesPreviewContext
         return FilamentPeekServiceProvider::$name . ':snapshot:' . $token;
     }
 
-    protected function pageSnapshotIndexCacheKey(int $pageId): string
+    /** An article and a page can have the same number, so the kind of record is part of the key. */
+    protected function pageSnapshotIndexCacheKey(Model $page): string
     {
-        return FilamentPeekServiceProvider::$name . ':snapshot-index:' . $pageId;
+        return FilamentPeekServiceProvider::$name . ':snapshot-index:' . $page->getMorphClass() . ':' . $this->modelKeyString($page);
     }
 
     protected function layoutBuilderPreviewCacheKey(Model $page, Authenticatable $user): string

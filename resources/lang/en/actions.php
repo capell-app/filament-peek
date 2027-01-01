@@ -9,6 +9,7 @@ return [
         'modal_title' => 'Preview changes',
         'scope_label' => 'Unsaved changes - not published',
         'ttl_notice' => 'This preview link stays valid for :minutes minutes.',
+        'new_picture_notice' => 'A picture you have just added appears here once you save the page.',
         'ribbon' => 'Unsaved preview - not published',
         'close' => 'Close preview',
         'loading' => 'Loading preview…',
@@ -21,5 +22,6 @@ return [
         ],
         'rotate' => 'Rotate',
         'device_group_label' => 'Preview device',
+        'frame_title' => 'Page preview',
     ],
 ];

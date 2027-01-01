@@ -19,4 +19,16 @@
     "
 >
     {{ __('capell-filament-peek::actions.preview.ribbon') }}
+
+    @unless (config('capell-filament-peek.preview.allow_iframe_pointer_events', false))
+        {{-- The page scrolls, but a link does not leave the preview and a form is not sent. --}}
+        <style
+            @if (filled($cspNonce = \Illuminate\Support\Facades\Vite::cspNonce())) nonce="{{ $cspNonce }}" @endif
+        >
+            body,
+            body * {
+                pointer-events: none !important;
+            }
+        </style>
+    @endunless
 </div>
